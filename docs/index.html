@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài đăng hôm nay</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 0 auto; padding: 16px; background: Canvas; color: CanvasText; }
+  h1 { font-size: 1.15rem; margin: 0 0 4px; }
+  .meta { opacity: .65; font-size: .85rem; margin-bottom: 12px; }
+  img { width: 100%; border-radius: 14px; display: block; }
+  textarea { width: 100%; box-sizing: border-box; height: 190px; margin: 12px 0; padding: 12px; font: inherit; border-radius: 12px; border: 1px solid #8884; background: transparent; color: inherit; }
+  .row { display: flex; gap: 10px; }
+  button, a.btn { flex: 1; text-align: center; padding: 14px; border-radius: 12px; border: 0; background: #1877f2; color: #fff; font: 600 1rem system-ui; text-decoration: none; cursor: pointer; }
+  a.btn { background: #31a24c; }
+  #msg { text-align: center; min-height: 1.4em; margin-top: 10px; font-size: .9rem; }
+</style>
+</head>
+<body>
+  <h1 id="title">Đang tải...</h1>
+  <div class="meta" id="meta"></div>
+  <img id="img" alt="Ảnh bài đăng">
+  <textarea id="text"></textarea>
+  <div class="row">
+    <button id="copy">Copy caption</button>
+    <a class="btn" id="dl" download="bai-dang.png">Tải ảnh</a>
+  </div>
+  <div id="msg"></div>
+<script>
+  const v = Date.now();
+  fetch('today.json?v=' + v).then(r => r.json()).then(d => {
+    document.getElementById('title').textContent = d.headline;
+    document.getElementById('meta').textContent = d.date + ' · ' + d.product;
+    document.getElementById('text').value = d.text;
+    const src = 'post.png?v=' + v;
+    document.getElementById('img').src = src;
+    const dl = document.getElementById('dl');
+    dl.href = src;
+    dl.download = 'bai-' + d.date + '.png';
+  }).catch(() => { document.getElementById('title').textContent = 'Chưa có bài hôm nay'; });
+
+  document.getElementById('copy').onclick = async () => {
+    const t = document.getElementById('text');
+    try { await navigator.clipboard.writeText(t.value); }
+    catch { t.select(); document.execCommand('copy'); }
+    document.getElementById('msg').textContent = 'Đã copy, qua Facebook dán vào nhé!';
+  };
+</script>
+</body>
+</html>
